@@ -1,0 +1,1303 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jarak & Waktu — Ruang Kecil Kita</title>
+    
+    <!-- Google Fonts: Cormorant Garamond, Playfair Display & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        maroon: {
+                            950: '#2B040E',
+                            900: '#4A0404',
+                            800: '#630812',
+                            700: '#800020',
+                            600: '#9E1B32',
+                            500: '#B82942',
+                        },
+                        champagne: {
+                            50: '#FAF5F0',
+                            100: '#F5EBE0',
+                            200: '#EBD9C8',
+                            300: '#DFC3A8',
+                            400: '#D4AF37',
+                            500: '#B89225',
+                        }
+                    },
+                    fontFamily: {
+                        serif: ['"Cormorant Garamond"', '"Playfair Display"', 'Georgia', 'serif'],
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                    }
+                }
+            }
+        };
+    </script>
+
+    <style>
+        body {
+            background-color: #2B040E;
+            color: #FAF5F0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* Kartu Kaca Elegan */
+        .glass-card {
+            background: rgba(74, 4, 4, 0.45);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(212, 175, 55, 0.25);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+        }
+
+        .glass-card-light {
+            background: #FAF5F0;
+            color: #2B040E;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.65);
+        }
+
+        /* Animasi Jalur Penerbangan Putus-putus */
+        .flight-path-dash {
+            stroke-dasharray: 6 6;
+            animation: dashMove 18s linear infinite;
+        }
+
+        @keyframes dashMove {
+            to {
+                stroke-dashoffset: -240;
+            }
+        }
+
+        /* Takik Samping Kupon */
+        .coupon-notch {
+            position: relative;
+        }
+        .coupon-notch::before,
+        .coupon-notch::after {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background-color: #2B040E;
+            border-radius: 9999px;
+            top: 50%;
+            transform: translateY(-50%);
+            border: 1px solid rgba(212, 175, 55, 0.25);
+        }
+        .coupon-notch::before {
+            left: -11px;
+        }
+        .coupon-notch::after {
+            right: -11px;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-champagne-400 selection:text-maroon-950">
+
+    <!-- Canvas Partikel / Konfeti -->
+    <canvas id="particle-canvas" class="fixed inset-0 pointer-events-none z-50"></canvas>
+
+    <!-- Notifikasi Toast -->
+    <div id="toast-box" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-full bg-champagne-50 text-maroon-950 border border-champagne-400 shadow-2xl text-xs sm:text-sm font-medium opacity-0 translate-y-4 pointer-events-none transition-all duration-300">
+        <span id="toast-message">Pesan terkirim</span>
+    </div>
+
+    <!-- NAVBAR MENGAMBANG -->
+    <nav class="fixed top-4 left-1/2 -translate-x-1/2 z-40 w-[94%] max-w-5xl rounded-full glass-card px-5 py-3 flex items-center justify-between">
+        <a href="#hero" class="font-serif text-lg sm:text-xl font-semibold text-champagne-50 tracking-wide flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-champagne-400"></span>
+            <span>Ruang Kita</span>
+        </a>
+
+        <!-- Menu Links -->
+        <div class="hidden md:flex items-center gap-6 text-sm text-champagne-200/90 font-light">
+            <a href="#gallery-section" class="hover:text-champagne-400 transition">Galeri Foto</a>
+            <a href="#countdown-section" class="hover:text-champagne-400 transition">Hitung Mundur</a>
+            <a href="#envelopes-section" class="hover:text-champagne-400 transition">Amplop Rahasia</a>
+            <a href="#coupons-section" class="hover:text-champagne-400 transition">Kupon Kencan</a>
+            <a href="#wishjar-section" class="hover:text-champagne-400 transition">Toples Harapan</a>
+        </div>
+
+        <!-- Ambient Music / Mood Toggle -->
+        <button id="ambient-toggle" onclick="toggleAmbientAudio()" aria-label="Putar Melodi Hangat"
+            class="px-3.5 py-1.5 rounded-full bg-maroon-900/90 border border-champagne-400/40 hover:border-champagne-400 text-champagne-200 text-xs flex items-center gap-2 transition">
+            <span id="ambient-eq" class="hidden items-end gap-0.5 h-3">
+                <span class="w-0.5 h-2 bg-champagne-400 animate-pulse"></span>
+                <span class="w-0.5 h-3 bg-champagne-400 animate-bounce"></span>
+                <span class="w-0.5 h-1.5 bg-champagne-400 animate-pulse"></span>
+            </span>
+            <span id="ambient-label">Suasana Malam</span>
+        </button>
+    </nav>
+
+    <!-- 1. HERO SECTION & PENGHITUNG WAKTU SEJAK 8 NOVEMBER 2026 -->
+    <section id="hero" class="relative min-h-screen flex items-center justify-center pt-28 pb-16 px-4 overflow-hidden">
+        <!-- Cahaya Latar Belakang Hangat (Ambient Glow) -->
+        <div class="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[540px] h-[540px] bg-maroon-700/25 rounded-full blur-[130px] pointer-events-none"></div>
+        <div class="absolute bottom-10 right-10 w-[300px] h-[300px] bg-champagne-400/10 rounded-full blur-[100px] pointer-events-none"></div>
+
+        <!-- Input File Tersembunyi untuk Unggah Foto -->
+        <input type="file" id="photo-uploader" accept="image/*" class="hidden" onchange="handlePhotoSelected(event)">
+
+        <div class="relative z-10 max-w-5xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+            <!-- Kolom Kiri: Teks Puitis & Penghitung Sejak 8 Nov 2026 -->
+            <div class="lg:col-span-7 text-center lg:text-left space-y-6">
+                <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full border border-champagne-400/35 bg-maroon-900/60 text-champagne-300 text-xs tracking-[0.18em] uppercase">
+                    <span class="w-1.5 h-1.5 rounded-full bg-champagne-400 animate-ping"></span>
+                    Berkenalan Sejak 8 November 2026
+                </div>
+
+                <h1 class="font-serif text-4xl sm:text-5xl lg:text-6xl font-semibold leading-[1.15] text-champagne-50 tracking-tight">
+                    Dipisahkan oleh Peta, <br>
+                    <span class="italic font-normal text-champagne-400">Didekatkan oleh Rindu.</span>
+                </h1>
+
+                <p class="max-w-xl mx-auto lg:mx-0 text-champagne-200/85 text-base font-light leading-relaxed">
+                    Sejak hari pertama kita saling mengenal, setiap obrolan sederhana berubah menjadi hal yang selalu kutunggu. Ini adalah ruang kecil untuk menyimpan wajahmu, menghitung hari menuju pertemuan, dan menjaga hangatnya cerita kita.
+                </p>
+
+                <!-- Penghitung Durasi Kebersamaan Sejak 8 November 2026 -->
+                <div class="glass-card rounded-2xl p-4 sm:p-5 max-w-lg mx-auto lg:mx-0">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-[11px] uppercase tracking-widest text-champagne-400">Waktu Sejak Pertama Mengenalmu</span>
+                        <span class="text-[11px] font-serif italic text-champagne-200/75">8 Nov 2026</span>
+                    </div>
+                    <div class="grid grid-cols-4 gap-2 text-center">
+                        <div class="bg-maroon-950/75 rounded-xl py-2.5 px-1 border border-champagne-400/15">
+                            <span id="since-days" class="font-serif text-2xl sm:text-3xl font-semibold text-champagne-400 block">00</span>
+                            <span class="text-[10px] uppercase tracking-wider text-champagne-200/65">Hari</span>
+                        </div>
+                        <div class="bg-maroon-950/75 rounded-xl py-2.5 px-1 border border-champagne-400/15">
+                            <span id="since-hours" class="font-serif text-2xl sm:text-3xl font-semibold text-champagne-50 block">00</span>
+                            <span class="text-[10px] uppercase tracking-wider text-champagne-200/65">Jam</span>
+                        </div>
+                        <div class="bg-maroon-950/75 rounded-xl py-2.5 px-1 border border-champagne-400/15">
+                            <span id="since-minutes" class="font-serif text-2xl sm:text-3xl font-semibold text-champagne-50 block">00</span>
+                            <span class="text-[10px] uppercase tracking-wider text-champagne-200/65">Menit</span>
+                        </div>
+                        <div class="bg-maroon-950/75 rounded-xl py-2.5 px-1 border border-champagne-400/15">
+                            <span id="since-seconds" class="font-serif text-2xl sm:text-3xl font-semibold text-champagne-400 block">00</span>
+                            <span class="text-[10px] uppercase tracking-wider text-champagne-200/65">Detik</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pt-1 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3.5">
+                    <a href="#gallery-section" 
+                       class="w-full sm:w-auto px-7 py-3 rounded-full bg-gradient-to-r from-champagne-400 to-champagne-300 text-maroon-950 font-medium text-sm tracking-wide shadow-lg shadow-champagne-400/20 hover:shadow-champagne-400/40 hover:-translate-y-0.5 transition duration-300 text-center">
+                        Isi Bingkai Fotomu
+                    </a>
+                    <a href="#envelopes-section" 
+                       class="w-full sm:w-auto px-7 py-3 rounded-full border border-champagne-400/40 text-champagne-100 hover:bg-maroon-800/50 text-sm tracking-wide transition duration-300 text-center">
+                        Buka Surat Untukmu
+                    </a>
+                </div>
+            </div>
+
+            <!-- Kolom Kanan: Hero Portrait Frame Berbentuk Arch/Lengkungan -->
+            <div class="lg:col-span-5 flex flex-col items-center">
+                <div class="relative group w-64 sm:w-72 md:w-80">
+                    <!-- Bingkai Garis Emas Luar -->
+                    <div class="absolute -inset-2.5 rounded-t-full rounded-b-3xl border border-champagne-400/40 pointer-events-none transition duration-500 group-hover:scale-[1.02] group-hover:border-champagne-400/80"></div>
+                    
+                    <!-- Kontainer Foto Arch -->
+                    <div onclick="triggerPhotoUpload('hero')" 
+                         class="relative w-full aspect-[3/4] rounded-t-full rounded-b-2xl overflow-hidden bg-gradient-to-b from-maroon-800 to-maroon-950 border-2 border-champagne-400/60 shadow-2xl cursor-pointer flex flex-col items-center justify-center">
+                        
+                        <!-- Gambar Foto Utama (jika sudah diunggah) -->
+                        <img id="hero-photo-img" src="" alt="Potret Pasangan" class="hidden w-full h-full object-cover transition duration-700 group-hover:scale-105">
+                        
+                        <!-- Placeholder Elegan Saat Belum Ada Foto -->
+                        <div id="hero-photo-placeholder" class="p-6 text-center space-y-3 flex flex-col items-center justify-center">
+                            <div class="w-14 h-14 rounded-full bg-maroon-900/90 border border-champagne-400/50 flex items-center justify-center text-champagne-400 group-hover:scale-110 transition">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                </svg>
+                            </div>
+                            <p class="font-serif text-lg text-champagne-100 leading-snug">Klik untuk pasang foto favorit</p>
+                            <p class="text-[11px] text-champagne-200/65 font-light max-w-[180px]">Letakkan potret terbaikmu di sini agar selalu bisa kupandang</p>
+                        </div>
+
+                        <!-- Overlay Hover Ganti Foto -->
+                        <div id="hero-photo-overlay" class="hidden absolute inset-0 bg-maroon-950/55 opacity-0 group-hover:opacity-100 transition duration-300 items-center justify-center">
+                            <span class="px-4 py-2 rounded-full bg-champagne-50 text-maroon-950 text-xs font-medium shadow-lg">
+                                Ganti Foto Utama
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Label Pita Bawah -->
+                    <div class="mt-4 text-center">
+                        <p class="font-serif italic text-champagne-300 text-base">"Wajah yang selalu kutunggu di layar"</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 2. GALERI KENANGAN & POTRET ("RUANG UNTUK WAJAHMU") -->
+    <section id="gallery-section" class="py-20 px-4 relative">
+        <div class="max-w-5xl mx-auto">
+            <div class="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">
+                <div class="space-y-2.5">
+                    <span class="text-champagne-400 text-xs tracking-[0.2em] uppercase">Album Pribadi Kita</span>
+                    <h2 class="font-serif text-3xl sm:text-4xl text-champagne-50">Ruang untuk Wajahmu</h2>
+                    <p class="text-champagne-200/75 text-sm font-light max-w-xl">
+                        Empat bingkai khusus yang sudah kusiapkan. Klik bingkai untuk mengunggah foto dari perangkatmu, atau klik teks di bawah foto untuk menulis cerita kecilnya.
+                    </p>
+                </div>
+                <span class="text-xs text-champagne-300/75 font-serif italic">
+                    *Foto tersimpan aman di perangkat ini
+                </span>
+            </div>
+
+            <!-- Grid 4 Slot Bingkai Polaroid Editorial -->
+            <div id="gallery-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Diisi dinamis via JavaScript -->
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. LIVE LDR COUNTDOWN & DISTANCE TRACKER -->
+    <section id="countdown-section" class="py-20 px-4 relative">
+        <div class="max-w-5xl mx-auto">
+            <div class="text-center max-w-xl mx-auto mb-12 space-y-3">
+                <span class="text-champagne-400 text-xs tracking-[0.2em] uppercase">Kompas Pertemuan</span>
+                <h2 class="font-serif text-3xl sm:text-4xl text-champagne-50">Menghitung Detik Menuju Pulang</h2>
+                <p class="text-champagne-200/75 text-sm font-light">Setiap detik yang berlalu adalah satu langkah lebih dekat untuk kembali bertatap muka.</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+                <!-- Kartu Countdown Timer (7 Kolom) -->
+                <div class="lg:col-span-7 glass-card rounded-3xl p-6 sm:p-8 flex flex-col justify-between relative overflow-hidden">
+                    <div class="flex items-center justify-between gap-2 mb-6">
+                        <div>
+                            <p class="text-xs uppercase tracking-widest text-champagne-400">Pertemuan Berikutnya</p>
+                            <h3 id="target-date-display" class="font-serif text-xl sm:text-2xl text-champagne-50 mt-0.5">Memuat tanggal...</h3>
+                        </div>
+                        <button onclick="openSettingsModal()" 
+                            class="px-3.5 py-2 rounded-xl bg-maroon-900/80 border border-champagne-400/30 hover:border-champagne-400 text-champagne-200 text-xs flex items-center gap-1.5 transition">
+                            <svg class="w-3.5 h-3.5 text-champagne-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path>
+                            </svg>
+                            Atur Jadwal
+                        </button>
+                    </div>
+
+                    <!-- Grid Angka Waktu -->
+                    <div class="grid grid-cols-4 gap-2.5 sm:gap-4 my-2">
+                        <div class="bg-maroon-950/70 border border-champagne-400/20 rounded-2xl p-3 sm:p-5 text-center">
+                            <span id="cd-days" class="font-serif text-3xl sm:text-5xl font-semibold text-champagne-400 block">00</span>
+                            <span class="text-[11px] sm:text-xs uppercase tracking-widest text-champagne-200/70 mt-1 block">Hari</span>
+                        </div>
+                        <div class="bg-maroon-950/70 border border-champagne-400/20 rounded-2xl p-3 sm:p-5 text-center">
+                            <span id="cd-hours" class="font-serif text-3xl sm:text-5xl font-semibold text-champagne-100 block">00</span>
+                            <span class="text-[11px] sm:text-xs uppercase tracking-widest text-champagne-200/70 mt-1 block">Jam</span>
+                        </div>
+                        <div class="bg-maroon-950/70 border border-champagne-400/20 rounded-2xl p-3 sm:p-5 text-center">
+                            <span id="cd-minutes" class="font-serif text-3xl sm:text-5xl font-semibold text-champagne-100 block">00</span>
+                            <span class="text-[11px] sm:text-xs uppercase tracking-widest text-champagne-200/70 mt-1 block">Menit</span>
+                        </div>
+                        <div class="bg-maroon-950/70 border border-champagne-400/20 rounded-2xl p-3 sm:p-5 text-center">
+                            <span id="cd-seconds" class="font-serif text-3xl sm:text-5xl font-semibold text-champagne-400 block">00</span>
+                            <span class="text-[11px] sm:text-xs uppercase tracking-widest text-champagne-200/70 mt-1 block">Detik</span>
+                        </div>
+                    </div>
+
+                    <div class="mt-6 pt-4 border-t border-champagne-400/15 flex items-center justify-between text-xs text-champagne-200/75">
+                        <span id="countdown-status-note">Sabar ya, waktu berjalan lebih cepat dari yang kita kira.</span>
+                        <span class="text-champagne-400 font-serif italic text-sm">WIB (GMT+7)</span>
+                    </div>
+                </div>
+
+                <!-- Kartu Distance Tracker / Peta Garis Cinta (5 Kolom) -->
+                <div class="lg:col-span-5 glass-card rounded-3xl p-6 sm:p-8 flex flex-col justify-between">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs uppercase tracking-widest text-champagne-400">Jembatan Jarak</span>
+                        <span id="distance-badge" class="px-3 py-1 rounded-full bg-champagne-400/15 border border-champagne-400/30 text-champagne-300 text-xs font-medium">
+                            ± 915 km
+                        </span>
+                    </div>
+
+                    <!-- Visualisasi Lengkungan Rute Kota -->
+                    <div class="my-6 relative py-4">
+                        <svg viewBox="0 0 320 110" class="w-full h-auto overflow-visible">
+                            <defs>
+                                <linearGradient id="routeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                                    <stop offset="0%" stop-color="#D4AF37" />
+                                    <stop offset="50%" stop-color="#F5EBE0" />
+                                    <stop offset="100%" stop-color="#D4AF37" />
+                                </linearGradient>
+                            </defs>
+                            <!-- Jalur Lengkung Dasar -->
+                            <path d="M 35 80 Q 160 5 285 80" fill="none" stroke="rgba(212,175,55,0.2)" stroke-width="2" />
+                            <!-- Jalur Putus-putus Animasi -->
+                            <path d="M 35 80 Q 160 5 285 80" fill="none" stroke="url(#routeGrad)" stroke-width="2.5" class="flight-path-dash" />
+                            
+                            <!-- Ikon Pesawat di Puncak Lengkung -->
+                            <g transform="translate(150, 26)">
+                                <circle cx="10" cy="10" r="14" fill="#3D0816" stroke="#D4AF37" stroke-width="1.5"/>
+                                <path d="M16 10L7 6V9L11 10L7 11V14L16 10Z" fill="#D4AF37"/>
+                            </g>
+
+                            <!-- Titik Kota A -->
+                            <circle cx="35" cy="80" r="6" fill="#D4AF37" />
+                            <circle cx="35" cy="80" r="12" fill="none" stroke="#D4AF37" stroke-opacity="0.4" />
+                            
+                            <!-- Titik Kota B -->
+                            <circle cx="285" cy="80" r="6" fill="#D4AF37" />
+                            <circle cx="285" cy="80" r="12" fill="none" stroke="#D4AF37" stroke-opacity="0.4" />
+                        </svg>
+
+                        <div class="flex items-center justify-between text-center mt-1 px-1">
+                            <div class="text-left">
+                                <p class="text-[11px] text-champagne-200/60 uppercase tracking-wider">Dari</p>
+                                <p id="city-a-display" class="font-serif text-lg text-champagne-50 font-medium">Batam</p>
+                            </div>
+                            <div class="text-center">
+                                <p class="text-[11px] text-champagne-400/90 italic font-serif">Satu Langit</p>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-[11px] text-champagne-200/60 uppercase tracking-wider">Menuju</p>
+                                <p id="city-b-display" class="font-serif text-lg text-champagne-50 font-medium">Bekasi</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button onclick="openSettingsModal()" 
+                        class="w-full py-2.5 rounded-xl border border-champagne-400/30 hover:bg-maroon-800/60 text-champagne-200 text-xs tracking-wide transition">
+                        Ubah Kota & Jarak
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 4. 'OPEN WHEN...' DIGITAL ENVELOPES -->
+    <section id="envelopes-section" class="py-20 px-4 relative">
+        <div class="max-w-5xl mx-auto">
+            <div class="text-center max-w-xl mx-auto mb-14 space-y-3">
+                <span class="text-champagne-400 text-xs tracking-[0.2em] uppercase">Kapsul Perasaan</span>
+                <h2 class="font-serif text-3xl sm:text-4xl text-champagne-50">Buka Saat...</h2>
+                <p class="text-champagne-200/75 text-sm font-light">Pilih amplop yang paling sesuai dengan suasana hatimu hari ini. Aku menitipkan sedikit pelukan lewat kata-kata di dalamnya.</p>
+            </div>
+
+            <!-- Grid Amplop -->
+            <div id="envelopes-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Diisi dinamis via JavaScript -->
+            </div>
+        </div>
+    </section>
+
+    <!-- 5. INTERACTIVE LOVE COUPON / DATE VOUCHER GENERATOR -->
+    <section id="coupons-section" class="py-20 px-4 relative">
+        <div class="max-w-5xl mx-auto">
+            <div class="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">
+                <div class="space-y-2">
+                    <span class="text-champagne-400 text-xs tracking-[0.2em] uppercase">Hak Istimewamu</span>
+                    <h2 class="font-serif text-3xl sm:text-4xl text-champagne-50">Kupon Kencan & Janji Manis</h2>
+                    <p class="text-champagne-200/75 text-sm font-light max-w-lg">Klik untuk mengklaim kupon pilihanmu—baik untuk malam ini secara virtual maupun saat kita bertemu nanti.</p>
+                </div>
+                <button onclick="resetCoupons()" class="self-start md:self-auto text-xs text-champagne-300/70 hover:text-champagne-400 underline underline-offset-4 transition">
+                    Reset Status Kupon
+                </button>
+            </div>
+
+            <!-- Grid Kupon -->
+            <div id="coupons-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Diisi dinamis via JavaScript -->
+            </div>
+        </div>
+    </section>
+
+    <!-- 6. LOVE NOTE / WISH JAR (TOPLES HARAPAN) -->
+    <section id="wishjar-section" class="py-20 px-4 relative">
+        <div class="max-w-5xl mx-auto">
+            <div class="text-center max-w-xl mx-auto mb-12 space-y-3">
+                <span class="text-champagne-400 text-xs tracking-[0.2em] uppercase">Toples Kenangan</span>
+                <h2 class="font-serif text-3xl sm:text-4xl text-champagne-50">Catatan Kecil & Rencana Kita</h2>
+                <p class="text-champagne-200/75 text-sm font-light">Tuliskan hal sederhana yang ingin kita lakukan saat bertemu, atau pesan singkat yang ingin kamu simpan di sini.</p>
+            </div>
+
+            <!-- Form Tambah Catatan -->
+            <div class="glass-card rounded-3xl p-6 sm:p-8 max-w-2xl mx-auto mb-12">
+                <form id="wish-form" onsubmit="addWishNote(event)" class="space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div class="sm:col-span-2">
+                            <label for="wish-input" class="block text-xs text-champagne-300 mb-1.5 tracking-wide">Tulis harapan atau pesanmu</label>
+                            <input type="text" id="wish-input" required maxlength="180"
+                                placeholder="Misal: Makan mie ayam langganan sambil cerita panjang..."
+                                class="w-full px-4 py-3 rounded-xl bg-maroon-950/80 border border-champagne-400/30 text-champagne-50 placeholder-champagne-200/35 text-sm focus:outline-none focus:border-champagne-400 transition">
+                        </div>
+                        <div>
+                            <label for="wish-tag" class="block text-xs text-champagne-300 mb-1.5 tracking-wide">Kategori</label>
+                            <select id="wish-tag"
+                                class="w-full px-4 py-3 rounded-xl bg-maroon-950/80 border border-champagne-400/30 text-champagne-50 text-sm focus:outline-none focus:border-champagne-400 transition">
+                                <option value="Rencana Kencan">Rencana Kencan</option>
+                                <option value="Pesan Rindu">Pesan Rindu</option>
+                                <option value="Kuliner Bareng">Kuliner Bareng</option>
+                                <option value="Harapan Kecil">Harapan Kecil</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between pt-1">
+                        <span class="text-[11px] text-champagne-200/60">Tersimpan otomatis di perangkatmu</span>
+                        <button type="submit"
+                            class="px-6 py-2.5 rounded-full bg-champagne-400 text-maroon-950 font-medium text-xs tracking-wide hover:bg-champagne-300 transition shadow-md">
+                            + Masukkan ke Toples
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Daftar Kartu Harapan -->
+            <div id="wish-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                <!-- Diisi dinamis via JavaScript -->
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER ELEGAN -->
+    <footer class="border-t border-champagne-400/15 py-12 px-4 text-center">
+        <div class="max-w-xl mx-auto space-y-3">
+            <p class="font-serif italic text-xl text-champagne-300">
+                "Jarak hanyalah jeda sebelum cerita kita berlanjut di kota yang sama."
+            </p>
+            <p class="text-xs text-champagne-200/50 tracking-widest uppercase">
+                Dibuat dengan sepenuh hati • Merah Maroon &amp; Emas Sampanye
+            </p>
+        </div>
+    </footer>
+
+    <!-- MODAL 1: BACA SURAT AMPLOP DIGITAL -->
+    <div id="envelope-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-maroon-950/85 backdrop-blur-md">
+        <div class="glass-card-light rounded-3xl max-w-lg w-full p-7 sm:p-10 relative transform transition-all shadow-2xl border-2 border-champagne-400/60">
+            <!-- Tombol Tutup -->
+            <button onclick="closeEnvelopeModal()" aria-label="Tutup Surat"
+                class="absolute top-5 right-5 w-9 h-9 rounded-full bg-maroon-800/10 hover:bg-maroon-800/20 text-maroon-900 flex items-center justify-center transition">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                </svg>
+            </button>
+
+            <div class="space-y-5">
+                <div class="inline-block px-3 py-1 rounded-full bg-maroon-800 text-champagne-100 text-[11px] tracking-widest uppercase">
+                    Surat Untukmu
+                </div>
+                
+                <h3 id="modal-env-title" class="font-serif text-2xl sm:text-3xl font-semibold text-maroon-900 leading-snug">
+                    Judul Surat
+                </h3>
+                
+                <div class="w-12 h-0.5 bg-champagne-400"></div>
+
+                <div id="modal-env-body" class="text-maroon-950/90 text-sm sm:text-base leading-relaxed space-y-4 font-normal">
+                    <!-- Isi surat -->
+                </div>
+
+                <div class="pt-4 border-t border-maroon-900/15 flex items-center justify-between">
+                    <p class="font-serif italic text-maroon-800 text-base">Selalu di pihakmu,</p>
+                    <button onclick="sendVirtualHug()" 
+                        class="px-4 py-2 rounded-full bg-maroon-800 hover:bg-maroon-700 text-champagne-100 text-xs tracking-wide transition shadow">
+                        Kirim Pelukan Balik ✨
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 2: PENGATURAN JADWAL & KOTA -->
+    <div id="settings-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-maroon-950/85 backdrop-blur-md">
+        <div class="glass-card rounded-3xl max-w-md w-full p-6 sm:p-8 relative border border-champagne-400/40">
+            <button onclick="closeSettingsModal()" aria-label="Tutup Pengaturan"
+                class="absolute top-5 right-5 w-8 h-8 rounded-full bg-maroon-900 text-champagne-200 hover:text-champagne-400 flex items-center justify-center transition">
+                ✕
+            </button>
+
+            <h3 class="font-serif text-2xl text-champagne-50 mb-1">Atur Kompas Kita</h3>
+            <p class="text-xs text-champagne-200/70 mb-6">Sesuaikan tanggal pertemuan dan dua kota tempat kita berada.</p>
+
+            <form onsubmit="saveSettings(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs text-champagne-300 mb-1">Tanggal & Waktu Pertemuan</label>
+                    <input type="datetime-local" id="input-meet-date" required
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-maroon-950 border border-champagne-400/30 text-champagne-50 text-sm focus:outline-none focus:border-champagne-400">
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs text-champagne-300 mb-1">Kotamu (Asal)</label>
+                        <input type="text" id="input-city-a" required maxlength="25"
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-maroon-950 border border-champagne-400/30 text-champagne-50 text-sm focus:outline-none focus:border-champagne-400">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-champagne-300 mb-1">Kotanya (Tujuan)</label>
+                        <input type="text" id="input-city-b" required maxlength="25"
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-maroon-950 border border-champagne-400/30 text-champagne-50 text-sm focus:outline-none focus:border-champagne-400">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs text-champagne-300 mb-1">Estimasi Jarak (km)</label>
+                    <input type="number" id="input-distance" required min="1" max="20000"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-maroon-950 border border-champagne-400/30 text-champagne-50 text-sm focus:outline-none focus:border-champagne-400">
+                </div>
+
+                <div class="pt-3 flex justify-end gap-2">
+                    <button type="button" onclick="closeSettingsModal()"
+                        class="px-4 py-2.5 rounded-xl border border-champagne-400/25 text-champagne-200 text-xs">
+                        Batal
+                    </button>
+                    <button type="submit"
+                        class="px-6 py-2.5 rounded-xl bg-champagne-400 text-maroon-950 font-medium text-xs hover:bg-champagne-300 transition">
+                        Simpan Perubahan
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 3: LIGHTBOX LIHAT FOTO PENUH -->
+    <div id="photo-lightbox" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-maroon-950/90 backdrop-blur-md" onclick="closeLightbox()">
+        <div class="max-w-lg w-full bg-champagne-50 rounded-3xl p-4 sm:p-5 shadow-2xl border-2 border-champagne-400/60 relative" onclick="event.stopPropagation()">
+            <button onclick="closeLightbox()" aria-label="Tutup Foto"
+                class="absolute -top-3 -right-3 w-9 h-9 rounded-full bg-maroon-800 text-champagne-50 border border-champagne-400 flex items-center justify-center shadow-lg hover:bg-maroon-700 transition">
+                ✕
+            </button>
+            <div class="rounded-2xl overflow-hidden bg-maroon-950 aspect-[4/5] max-h-[68vh] flex items-center justify-center">
+                <img id="lightbox-img" src="" alt="Kenangan Kita" class="w-full h-full object-contain">
+            </div>
+            <div class="pt-4 px-1 text-center">
+                <h4 id="lightbox-title" class="font-serif text-xl font-semibold text-maroon-900"></h4>
+                <p id="lightbox-caption" class="text-xs text-maroon-800/80 mt-1"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- LOGIKA INTERAKTIF JAVASCRIPT -->
+    <script>
+        // ==========================================
+        // 1. STATE & DATA DEFAULT
+        // ==========================================
+        const MET_DATE_TIMESTAMP = new Date('2026-11-08T00:00:00+07:00').getTime();
+
+        const DEFAULT_SETTINGS = {
+            targetDate: new Date(Date.now() + 21 * 24 * 60 * 60 * 1000).toISOString().slice(0, 16),
+            cityA: 'Batam',
+            cityB: 'Bekasi',
+            distance: 915
+        };
+
+        const DEFAULT_GALLERY_SLOTS = [
+            {
+                id: 0,
+                image: '',
+                title: 'Senyum Favoritku',
+                caption: 'Foto pertama yang selalu bikin hariku membaik.'
+            },
+            {
+                id: 1,
+                image: '',
+                title: 'Cerita Kita',
+                caption: 'Sejak 8 November 2026, selalu ada alasan untuk tersenyum.'
+            },
+            {
+                id: 2,
+                image: '',
+                title: 'Momen Random',
+                caption: 'Potret keseharianmu yang paling kusuka.'
+            },
+            {
+                id: 3,
+                image: '',
+                title: 'Sampai Bertemu',
+                caption: 'Ruang kosong yang siap diisi foto kita berdua nanti.'
+            }
+        ];
+
+        const ENVELOPES_DATA = [
+            {
+                id: 'kangen',
+                label: 'Buka saat sedang kangen',
+                subtitle: 'Ketika jarak terasa sedikit lebih berat dari biasanya.',
+                title: 'Untukmu yang Sedang Merindu',
+                paragraphs: [
+                    'Kalau kamu membuka surat ini, berarti ada ruang kosong di harimu yang biasanya diisi oleh kehadiran kita berdua. Aku pun sering merasakannya—di sela-sela aktivitas, atau saat melihat sesuatu yang langsung mengingatkanku padamu.',
+                    'Ingat ya, rindu ini bukan tanda bahwa kita jauh, melainkan bukti bahwa apa yang kita miliki begitu berharga untuk ditunggu. Pejamkan mata sebentar, tarik napas pelan, dan anggap pesan ini sebagai genggaman tanganku dari jauh.',
+                    'Sebentar lagi kita bertemu. Sampai hari itu tiba, jaga dirimu baik-baik di sana.'
+                ]
+            },
+            {
+                id: 'berat',
+                label: 'Buka saat hari terasa berat',
+                subtitle: 'Saat semuanya terasa melelahkan dan butuh tempat bersandar.',
+                title: 'Tarik Napas, Kamu Sudah Hebat',
+                paragraphs: [
+                    'Hari ini mungkin tidak berjalan sesuai rencana, atau mungkin ada banyak hal yang menguras energimu. Tidak apa-apa jika kamu merasa lelah—kamu manusia, bukan mesin yang harus selalu kuat setiap saat.',
+                    'Kamu tidak harus menyelesaikan semuanya malam ini juga. Istirahatlah sebentar, minum segelas air hangat, dan lepaskan beban di pundakmu untuk sejenak.',
+                    'Kapan pun kamu siap bercerita, atau bahkan jika kamu hanya ingin ditemani dalam diam lewat telepon, aku selalu ada di sini mendengarkanmu.'
+                ]
+            },
+            {
+                id: 'semangat',
+                label: 'Buka saat butuh penyemangat',
+                subtitle: 'Sebelum menghadapi rapat penting, tugas, atau target baru.',
+                title: 'Aku Percaya Sepenuhnya Padamu',
+                paragraphs: [
+                    'Sebelum kamu melangkah maju hari ini, aku hanya ingin mengingatkan satu hal: aku selalu bangga melihat bagaimana kamu berusaha dan bertumbuh setiap harinya.',
+                    'Kamu punya kapasitas, ketenangan, dan ketulusan yang luar biasa untuk melewati tantangan di depanmu. Lakukan saja yang terbaik versi dirimu.',
+                    'Selesaikan urusanmu dengan tenang, dan kabari aku nanti kalau semuanya sudah beres. Aku tunggu cerita kemenangan kecilmu!'
+                ]
+            },
+            {
+                id: 'tidur',
+                label: 'Buka sebelum tidur',
+                subtitle: 'Pengantar istirahat malam di bawah langit yang sama.',
+                title: 'Selamat Beristirahat, Sayang',
+                paragraphs: [
+                    'Terima kasih sudah bertahan dan menjalani hari ini dengan sangat baik. Sekarang waktunya meletakkan ponsel, meredupkan lampu, dan membiarkan pikiranmu beristirahat.',
+                    'Meski kita tidur di kota yang berbeda, kita tetap berada di bawah langit malam yang sama. Semoga mimpimu hangat dan tidurmu nyenyak tanpa gangguan.',
+                    'Selamat malam. Sampai bertemu lagi di sapaan pagi besok.'
+                ]
+            }
+        ];
+
+        const COUPONS_DATA = [
+            {
+                id: 'dinner',
+                tag: 'Saat Bertemu',
+                title: 'Makan Malam Pilihanmu',
+                desc: 'Bebas pilih restoran atau menu apa pun yang paling kamu idamkan. Aku yang urus semuanya.'
+            },
+            {
+                id: 'movienight',
+                tag: 'Kencan Virtual / Langsung',
+                title: 'Movie Night & Camilan',
+                desc: 'Nonton film pilihanmu sampai selesai tanpa protes, lengkap dengan camilan favorit.'
+            },
+            {
+                id: 'freepass',
+                tag: 'Kartu Sakti',
+                title: 'Bebas Ngambek 1x',
+                desc: 'Berlaku saat kamu sedang sensitif atau bad mood. Otomatis dapat permintaan maaf manis dan es krim.'
+            },
+            {
+                id: 'eveningwalk',
+                tag: 'Quality Time',
+                title: 'Jalan Sore Tanpa Terburu-buru',
+                desc: 'Keliling kota menikmati kopi sore, mengobrol ngalor-ngidul tanpa melihat jam.'
+            }
+        ];
+
+        const DEFAULT_WISHES = [
+            {
+                id: 1,
+                text: 'Nyobain kedai kopi baru yang sering kita bahas di chat, sambil ngobrol lama tanpa distraksi HP.',
+                tag: 'Rencana Kencan',
+                date: 'Tersimpan'
+            },
+            {
+                id: 2,
+                text: 'Terima kasih sudah selalu sabar dan menyempatkan waktu di tengah kesibukan masing-masing.',
+                tag: 'Pesan Rindu',
+                date: 'Tersimpan'
+            },
+            {
+                id: 3,
+                text: 'Hunting kuliner malam berdua begitu aku sampai di kotamu nanti!',
+                tag: 'Kuliner Bareng',
+                date: 'Tersimpan'
+            }
+        ];
+
+        let appSettings = JSON.parse(localStorage.getItem('ldr_settings')) || DEFAULT_SETTINGS;
+        let claimedCoupons = JSON.parse(localStorage.getItem('ldr_claimed_coupons')) || [];
+        let wishNotes = JSON.parse(localStorage.getItem('ldr_wish_notes')) || DEFAULT_WISHES;
+        let heroPhotoData = localStorage.getItem('ldr_hero_photo') || '';
+        let gallerySlots = JSON.parse(localStorage.getItem('ldr_gallery_slots')) || DEFAULT_GALLERY_SLOTS;
+        let currentUploadTarget = null;
+
+        // ==========================================
+        // 2. GALERI FOTO & BINGKAI POTRET INTERAKTIF
+        // ==========================================
+        function triggerPhotoUpload(target) {
+            currentUploadTarget = target;
+            const uploader = document.getElementById('photo-uploader');
+            if (uploader) {
+                uploader.value = '';
+                uploader.click();
+            }
+        }
+
+        function compressImageFile(file, maxWidth, quality, callback) {
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                const img = new Image();
+                img.onload = function() {
+                    const canvasTemp = document.createElement('canvas');
+                    let width = img.width;
+                    let height = img.height;
+
+                    if (width > maxWidth) {
+                        height = Math.round((height * maxWidth) / width);
+                        width = maxWidth;
+                    }
+
+                    canvasTemp.width = width;
+                    canvasTemp.height = height;
+                    const ctxTemp = canvasTemp.getContext('2d');
+                    ctxTemp.drawImage(img, 0, 0, width, height);
+                    const dataUrl = canvasTemp.toDataURL('image/jpeg', quality);
+                    callback(dataUrl);
+                };
+                img.src = event.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function handlePhotoSelected(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            compressImageFile(file, 720, 0.82, function(compressedDataUrl) {
+                try {
+                    if (currentUploadTarget === 'hero') {
+                        heroPhotoData = compressedDataUrl;
+                        localStorage.setItem('ldr_hero_photo', heroPhotoData);
+                        renderHeroPhoto();
+                        showToast('Foto utama berhasil dipasang ✨');
+                    } else if (typeof currentUploadTarget === 'number') {
+                        gallerySlots[currentUploadTarget].image = compressedDataUrl;
+                        localStorage.setItem('ldr_gallery_slots', JSON.stringify(gallerySlots));
+                        renderGallerySlots();
+                        showToast('Foto kenangan berhasil disimpan ke bingkai 🤍');
+                    }
+                } catch (err) {
+                    showToast('Ukuran foto terlalu besar untuk memori browser.');
+                }
+            });
+        }
+
+        function renderHeroPhoto() {
+            const imgEl = document.getElementById('hero-photo-img');
+            const placeholderEl = document.getElementById('hero-photo-placeholder');
+            const overlayEl = document.getElementById('hero-photo-overlay');
+            if (!imgEl || !placeholderEl || !overlayEl) return;
+
+            if (heroPhotoData) {
+                imgEl.src = heroPhotoData;
+                imgEl.classList.remove('hidden');
+                placeholderEl.classList.add('hidden');
+                overlayEl.classList.remove('hidden');
+                overlayEl.classList.add('flex');
+            } else {
+                imgEl.classList.add('hidden');
+                placeholderEl.classList.remove('hidden');
+                overlayEl.classList.add('hidden');
+                overlayEl.classList.remove('flex');
+            }
+        }
+
+        function renderGallerySlots() {
+            const container = document.getElementById('gallery-grid');
+            if (!container) return;
+
+            container.innerHTML = gallerySlots.map((slot, index) => `
+                <div class="bg-champagne-50 rounded-2xl p-3.5 pb-5 shadow-xl border border-champagne-400/50 flex flex-col justify-between transition duration-300 hover:-translate-y-1.5 group">
+                    <div class="relative aspect-[4/5] rounded-xl overflow-hidden bg-maroon-950 border border-maroon-900/15 cursor-pointer"
+                         onclick="${slot.image ? `openLightbox(${index})` : `triggerPhotoUpload(${index})`}">
+                        ${slot.image ? `
+                            <img src="${slot.image}" alt="${escapeHTML(slot.title)}" class="w-full h-full object-cover transition duration-500 group-hover:scale-105">
+                            <div class="absolute inset-0 bg-maroon-950/40 opacity-0 group-hover:opacity-100 transition flex items-center justify-center gap-2">
+                                <span class="px-3 py-1.5 rounded-full bg-champagne-50 text-maroon-950 text-[11px] font-medium shadow">Lihat</span>
+                                <button type="button" onclick="event.stopPropagation(); triggerPhotoUpload(${index})"
+                                    class="px-3 py-1.5 rounded-full bg-maroon-800 text-champagne-50 text-[11px] font-medium shadow hover:bg-maroon-700">
+                                    Ganti
+                                </button>
+                            </div>
+                        ` : `
+                            <div class="w-full h-full flex flex-col items-center justify-center p-4 text-center space-y-2.5 bg-gradient-to-b from-maroon-900 to-maroon-950">
+                                <div class="w-11 h-11 rounded-full border border-dashed border-champagne-400/60 flex items-center justify-center text-champagne-400 group-hover:scale-110 transition">
+                                    <span class="text-xl leading-none">+</span>
+                                </div>
+                                <p class="font-serif text-base text-champagne-100">Slot Foto 0${index + 1}</p>
+                                <p class="text-[11px] text-champagne-200/60 font-light">Klik untuk unggah foto</p>
+                            </div>
+                        `}
+                    </div>
+
+                    <div class="pt-3.5 px-1 space-y-1">
+                        <input type="text" value="${escapeHTML(slot.title)}" maxlength="32"
+                            onchange="updateGalleryText(${index}, 'title', this.value)"
+                            aria-label="Judul Foto ${index + 1}"
+                            class="w-full bg-transparent font-serif text-lg font-semibold text-maroon-900 focus:outline-none focus:bg-maroon-900/5 rounded px-1 -mx-1">
+                        <input type="text" value="${escapeHTML(slot.caption)}" maxlength="75"
+                            onchange="updateGalleryText(${index}, 'caption', this.value)"
+                            aria-label="Keterangan Foto ${index + 1}"
+                            class="w-full bg-transparent text-xs text-maroon-800/75 font-normal focus:outline-none focus:bg-maroon-900/5 rounded px-1 -mx-1">
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function updateGalleryText(index, field, value) {
+            if (!gallerySlots[index]) return;
+            gallerySlots[index][field] = value.trim() || DEFAULT_GALLERY_SLOTS[index][field];
+            localStorage.setItem('ldr_gallery_slots', JSON.stringify(gallerySlots));
+            showToast('Catatan foto diperbarui ✨');
+        }
+
+        function openLightbox(index) {
+            const slot = gallerySlots[index];
+            if (!slot || !slot.image) return;
+            document.getElementById('lightbox-img').src = slot.image;
+            document.getElementById('lightbox-title').textContent = slot.title;
+            document.getElementById('lightbox-caption').textContent = slot.caption;
+            const modal = document.getElementById('photo-lightbox');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeLightbox() {
+            const modal = document.getElementById('photo-lightbox');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // ==========================================
+        // 3. COUNTDOWN & DURASI SEJAK 8 NOV 2026
+        // ==========================================
+        function updateCountdownUI() {
+            const now = Date.now();
+
+            const elapsed = Math.max(0, now - MET_DATE_TIMESTAMP);
+            const eDays = Math.floor(elapsed / (1000 * 60 * 60 * 24));
+            const eHours = Math.floor((elapsed / (1000 * 60 * 60)) % 24);
+            const eMinutes = Math.floor((elapsed / 1000 / 60) % 60);
+            const eSeconds = Math.floor((elapsed / 1000) % 60);
+
+            const sinceDaysEl = document.getElementById('since-days');
+            if (sinceDaysEl) {
+                sinceDaysEl.textContent = String(eDays).padStart(2, '0');
+                document.getElementById('since-hours').textContent = String(eHours).padStart(2, '0');
+                document.getElementById('since-minutes').textContent = String(eMinutes).padStart(2, '0');
+                document.getElementById('since-seconds').textContent = String(eSeconds).padStart(2, '0');
+            }
+
+            const target = new Date(appSettings.targetDate).getTime();
+            const diff = target - now;
+
+            const dateObj = new Date(appSettings.targetDate);
+            const options = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' };
+            document.getElementById('target-date-display').textContent = dateObj.toLocaleDateString('id-ID', options);
+
+            document.getElementById('city-a-display').textContent = appSettings.cityA;
+            document.getElementById('city-b-display').textContent = appSettings.cityB;
+            document.getElementById('distance-badge').textContent = `± ${Number(appSettings.distance).toLocaleString('id-ID')} km`;
+
+            if (diff <= 0) {
+                document.getElementById('cd-days').textContent = '00';
+                document.getElementById('cd-hours').textContent = '00';
+                document.getElementById('cd-minutes').textContent = '00';
+                document.getElementById('cd-seconds').textContent = '00';
+                document.getElementById('countdown-status-note').textContent = 'Hari yang ditunggu telah tiba! Selamat bertemu!';
+                return;
+            }
+
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+            const minutes = Math.floor((diff / 1000 / 60) % 60);
+            const seconds = Math.floor((diff / 1000) % 60);
+
+            document.getElementById('cd-days').textContent = String(days).padStart(2, '0');
+            document.getElementById('cd-hours').textContent = String(hours).padStart(2, '0');
+            document.getElementById('cd-minutes').textContent = String(minutes).padStart(2, '0');
+            document.getElementById('cd-seconds').textContent = String(seconds).padStart(2, '0');
+        }
+
+        function openSettingsModal() {
+            document.getElementById('input-meet-date').value = appSettings.targetDate;
+            document.getElementById('input-city-a').value = appSettings.cityA;
+            document.getElementById('input-city-b').value = appSettings.cityB;
+            document.getElementById('input-distance').value = appSettings.distance;
+            
+            const modal = document.getElementById('settings-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeSettingsModal() {
+            const modal = document.getElementById('settings-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function saveSettings(e) {
+            e.preventDefault();
+            appSettings = {
+                targetDate: document.getElementById('input-meet-date').value,
+                cityA: document.getElementById('input-city-a').value.trim(),
+                cityB: document.getElementById('input-city-b').value.trim(),
+                distance: parseInt(document.getElementById('input-distance').value, 10) || 100
+            };
+            localStorage.setItem('ldr_settings', JSON.stringify(appSettings));
+            updateCountdownUI();
+            closeSettingsModal();
+            showToast('Jadwal & kompas jarak berhasil diperbarui ✨');
+        }
+
+        // ==========================================
+        // 4. 'OPEN WHEN...' ENVELOPES LOGIC
+        // ==========================================
+        function renderEnvelopes() {
+            const container = document.getElementById('envelopes-grid');
+            container.innerHTML = ENVELOPES_DATA.map((env, index) => `
+                <div onclick="openEnvelope('${env.id}')" 
+                     class="envelope-wrapper cursor-pointer group">
+                    <div class="envelope-card glass-card rounded-2xl p-6 h-full flex flex-col justify-between relative overflow-hidden transition duration-300 group-hover:-translate-y-1.5 group-hover:border-champagne-400/60">
+                        <div class="envelope-flap absolute top-0 left-0 right-0 h-14 bg-gradient-to-b from-maroon-700/70 to-transparent border-b border-champagne-400/20 pointer-events-none"></div>
+                        
+                        <div class="relative z-10 flex justify-between items-start mb-6">
+                            <span class="text-xs font-serif italic text-champagne-300/80">No. 0${index + 1}</span>
+                            <div class="w-10 h-10 rounded-full bg-gradient-to-br from-champagne-400 to-champagne-500 text-maroon-950 flex items-center justify-center shadow-md group-hover:scale-110 transition">
+                                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                                    <path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z"></path>
+                                    <path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z"></path>
+                                </svg>
+                            </div>
+                        </div>
+
+                        <div class="relative z-10 space-y-2">
+                            <h3 class="font-serif text-xl text-champagne-50 group-hover:text-champagne-400 transition leading-snug">
+                                ${env.label}
+                            </h3>
+                            <p class="text-xs text-champagne-200/70 font-light leading-relaxed">
+                                ${env.subtitle}
+                            </p>
+                        </div>
+
+                        <div class="relative z-10 mt-6 pt-3 border-t border-champagne-400/15 flex items-center justify-between text-[11px] text-champagne-400 tracking-wider uppercase">
+                            <span>Buka Amplop</span>
+                            <span class="group-hover:translate-x-1 transition">→</span>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function openEnvelope(id) {
+            const env = ENVELOPES_DATA.find(item => item.id === id);
+            if (!env) return;
+
+            document.getElementById('modal-env-title').textContent = env.title;
+            document.getElementById('modal-env-body').innerHTML = env.paragraphs
+                .map(p => `<p>${p}</p>`)
+                .join('');
+
+            const modal = document.getElementById('envelope-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeEnvelopeModal() {
+            const modal = document.getElementById('envelope-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function sendVirtualHug() {
+            closeEnvelopeModal();
+            launchConfetti(45);
+            showToast('Pelukan hangat terkirim melintasi jarak 🤍');
+        }
+
+        // ==========================================
+        // 5. LOVE COUPONS LOGIC
+        // ==========================================
+        function renderCoupons() {
+            const container = document.getElementById('coupons-grid');
+            container.innerHTML = COUPONS_DATA.map(coupon => {
+                const isClaimed = claimedCoupons.includes(coupon.id);
+                return `
+                    <div class="coupon-notch glass-card rounded-2xl p-6 sm:p-7 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5 transition duration-300 ${isClaimed ? 'opacity-75 border-champagne-400/10' : 'hover:border-champagne-400/50'}">
+                        <div class="space-y-1.5 pr-2">
+                            <span class="inline-block px-2.5 py-0.5 rounded-md bg-champagne-400/15 text-champagne-400 text-[11px] tracking-wider uppercase">
+                                ${coupon.tag}
+                            </span>
+                            <h3 class="font-serif text-xl sm:text-2xl text-champagne-50 ${isClaimed ? 'line-through decoration-champagne-400/60' : ''}">
+                                ${coupon.title}
+                            </h3>
+                            <p class="text-xs sm:text-sm text-champagne-200/75 font-light leading-relaxed">
+                                ${coupon.desc}
+                            </p>
+                        </div>
+
+                        <button onclick="claimCoupon('${coupon.id}')" 
+                            ${isClaimed ? 'disabled' : ''}
+                            class="shrink-0 w-full sm:w-auto px-5 py-2.5 rounded-full text-xs font-medium tracking-wide transition duration-300 ${
+                                isClaimed 
+                                ? 'bg-maroon-900/80 text-champagne-300/60 border border-champagne-400/20 cursor-not-allowed' 
+                                : 'bg-champagne-400 text-maroon-950 hover:bg-champagne-300 shadow-md shadow-champagne-400/15'
+                            }">
+                            ${isClaimed ? 'Sudah Diklaim ✓' : 'Klaim Kupon'}
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function claimCoupon(id) {
+            if (claimedCoupons.includes(id)) return;
+            claimedCoupons.push(id);
+            localStorage.setItem('ldr_claimed_coupons', JSON.stringify(claimedCoupons));
+            renderCoupons();
+            launchConfetti(60);
+            showToast('Kupon berhasil diklaim! Screenshot & kirim ke dia ya ✨');
+        }
+
+        function resetCoupons() {
+            claimedCoupons = [];
+            localStorage.setItem('ldr_claimed_coupons', JSON.stringify(claimedCoupons));
+            renderCoupons();
+            showToast('Semua kupon siap digunakan kembali.');
+        }
+
+        // ==========================================
+        // 6. LOVE NOTE / WISH JAR LOGIC
+        // ==========================================
+        function renderWishNotes() {
+            const container = document.getElementById('wish-list');
+            container.innerHTML = wishNotes.map(note => `
+                <div class="glass-card rounded-2xl p-5 flex flex-col justify-between gap-4 group hover:border-champagne-400/40 transition">
+                    <div class="space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <span class="px-2.5 py-0.5 rounded-full bg-maroon-800/90 border border-champagne-400/25 text-champagne-300 text-[10px] uppercase tracking-wider">
+                                ${note.tag}
+                            </span>
+                            <button onclick="deleteWishNote(${note.id})" title="Hapus catatan"
+                                class="text-champagne-200/30 hover:text-champagne-400 text-xs transition opacity-0 group-hover:opacity-100">
+                                Hapus
+                            </button>
+                        </div>
+                        <p class="text-champagne-100 text-sm leading-relaxed font-light">
+                            "${escapeHTML(note.text)}"
+                        </p>
+                    </div>
+                    <div class="pt-2 border-t border-champagne-400/10 flex items-center justify-between text-[11px] text-champagne-200/50">
+                        <span>Toples Kita</span>
+                        <span>${note.date}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function addWishNote(e) {
+            e.preventDefault();
+            const input = document.getElementById('wish-input');
+            const tag = document.getElementById('wish-tag').value;
+            const text = input.value.trim();
+            if (!text) return;
+
+            const today = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'short' });
+            wishNotes.unshift({
+                id: Date.now(),
+                text: text,
+                tag: tag,
+                date: today
+            });
+
+            localStorage.setItem('ldr_wish_notes', JSON.stringify(wishNotes));
+            input.value = '';
+            renderWishNotes();
+            showToast('Catatan kecil berhasil disimpan ke dalam toples 🤍');
+        }
+
+        function deleteWishNote(id) {
+            wishNotes = wishNotes.filter(note => note.id !== id);
+            localStorage.setItem('ldr_wish_notes', JSON.stringify(wishNotes));
+            renderWishNotes();
+        }
+
+        function escapeHTML(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        // ==========================================
+        // 7. TOAST NOTIFICATION SYSTEM
+        // ==========================================
+        let toastTimeout;
+        function showToast(message) {
+            const toast = document.getElementById('toast-box');
+            const textEl = document.getElementById('toast-message');
+            textEl.textContent = message;
+
+            toast.classList.remove('opacity-0', 'translate-y-4');
+            toast.classList.add('opacity-100', 'translate-y-0');
+
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-4');
+                toast.classList.remove('opacity-100', 'translate-y-0');
+            }, 3400);
+        }
+
+        // ==========================================
+        // 8. AMBIENT ROMANTIC CHORD SYNTHESIZER
+        // ==========================================
+        let audioCtx = null;
+        let ambientInterval = null;
+        let isAmbientPlaying = false;
+
+        function toggleAmbientAudio() {
+            const label = document.getElementById('ambient-label');
+            const eq = document.getElementById('ambient-eq');
+
+            if (isAmbientPlaying) {
+                clearInterval(ambientInterval);
+                isAmbientPlaying = false;
+                label.textContent = 'Suasana Malam';
+                eq.classList.add('hidden');
+                eq.classList.remove('flex');
+                showToast('Melodi latar dijeda.');
+                return;
+            }
+
+            try {
+                if (!audioCtx) {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+
+                isAmbientPlaying = true;
+                label.textContent = 'Melodi Aktif';
+                eq.classList.remove('hidden');
+                eq.classList.add('flex');
+                showToast('Memutar alunan hangat pengantar rindu...');
+
+                const chords = [
+                    [174.61, 220.00, 261.63, 329.63],
+                    [164.81, 196.00, 246.94, 293.66],
+                    [146.83, 174.61, 220.00, 261.63],
+                    [130.81, 164.81, 196.00, 246.94]
+                ];
+                let step = 0;
+
+                const playWarmChord = () => {
+                    if (!isAmbientPlaying || !audioCtx) return;
+                    const now = audioCtx.currentTime;
+                    const notes = chords[step % chords.length];
+                    step++;
+
+                    notes.forEach((freq, idx) => {
+                        const osc = audioCtx.createOscillator();
+                        const gain = audioCtx.createGain();
+                        osc.type = 'sine';
+                        osc.frequency.setValueAtTime(freq, now + idx * 0.12);
+
+                        gain.gain.setValueAtTime(0.0001, now + idx * 0.12);
+                        gain.gain.exponentialRampToValueAtTime(0.035, now + idx * 0.12 + 0.8);
+                        gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.12 + 3.8);
+
+                        osc.connect(gain);
+                        gain.connect(audioCtx.destination);
+
+                        osc.start(now + idx * 0.12);
+                        osc.stop(now + idx * 0.12 + 4.0);
+                    });
+                };
+
+                playWarmChord();
+                ambientInterval = setInterval(playWarmChord, 4200);
+            } catch (err) {
+                showToast('Browser memblokir audio otomatis.');
+            }
+        }
+
+        // ==========================================
+        // 9. PARTICLE & CONFETTI CANVAS ENGINE
+        // ==========================================
+        const canvas = document.getElementById('particle-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        function launchConfetti(count = 50) {
+            const colors = ['#D4AF37', '#F5EBE0', '#B82942', '#DFC3A8', '#800020'];
+            for (let i = 0; i < count; i++) {
+                particles.push({
+                    x: window.innerWidth * (0.3 + Math.random() * 0.4),
+                    y: window.innerHeight * 0.55,
+                    vx: (Math.random() - 0.5) * 9,
+                    vy: -Math.random() * 9 - 3,
+                    size: Math.random() * 6 + 3,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    alpha: 1,
+                    rotation: Math.random() * 360,
+                    vRot: (Math.random() - 0.5) * 10
+                });
+            }
+        }
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += 0.22;
+                p.alpha -= 0.012;
+                p.rotation += p.vRot;
+
+                if (p.alpha <= 0) {
+                    particles.splice(i, 1);
+                    continue;
+                }
+
+                ctx.save();
+                ctx.globalAlpha = p.alpha;
+                ctx.translate(p.x, p.y);
+                ctx.rotate((p.rotation * Math.PI) / 180);
+                ctx.fillStyle = p.color;
+                ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+                ctx.restore();
+            }
+            requestAnimationFrame(animateParticles);
+        }
+
+        // ==========================================
+        // 10. INISIALISASI SAAT HALAMAN DIMUAT
+        // ==========================================
+        window.onload = function() {
+            renderHeroPhoto();
+            renderGallerySlots();
+            updateCountdownUI();
+            setInterval(updateCountdownUI, 1000);
+            renderEnvelopes();
+            renderCoupons();
+            renderWishNotes();
+            animateParticles();
+        };
+    </script>
+</body>
+</html>
